@@ -1,54 +1,46 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
 using System.Drawing.Imaging;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
-namespace paint
+namespace Paint
 {
     public partial class Form1 : Form
     {
         Bitmap bmp;
         Graphics g;
         Point p;
-        bool eraser = true;
-        Pen eraserPen = new Pen(Color.White, 20);
-
+        Pen pen;
+        Pen eraserPen = new Pen(Color.White, 3);
         public Form1()
         {
+
             InitializeComponent();
-            bmp = new Bitmap(pictureBox1.Width, pictureBox1.Height);
-            g = Graphics.FromImage(bmp);
-            g.Clear(Color.White);
+
+            bmp=new Bitmap(pictureBox1.Width, pictureBox1.Height);
+            g= Graphics.FromImage(bmp);        
             pictureBox1.Image = bmp;
-            Pen pen = new Pen(Color.Black, 3);
+            pen = new Pen(Color.Black, 3);
 
-            comboBox1.Items.AddRange(new string[] { "Black", "Red", "Green", "Blue" });
-
-            comboBox1.SelectedIndex = 0;
-
-            comboBox1.SelectedIndexChanged += (s, e) =>
-            {
-                switch (comboBox1.SelectedIndex)
-                {
-                    case 0:
-                        pen.Color = Color.Black;
-                        break;
-                    case 1:
-                        pen.Color = Color.Red;
-                        break;
-                    case 2:
-                        pen.Color = Color.Green;
-                        break;
-                    case 3:
-                        pen.Color = Color.Blue;
-                        break;
-                }
-            };
-
-
+           
             pictureBox1.MouseDown += (s, e) => p = e.Location;
             pictureBox1.MouseMove += (s, e) =>
             {
-                if (e.Button == MouseButtons.Left)
+                if(e.Button == MouseButtons.Left)
                 {
                     g.DrawLine(pen, p, e.Location);
+                    p=e.Location;
+                    pictureBox1.Refresh();
+                }
+                if (e.Button == MouseButtons.Right)
+                {
+                    g.DrawLine(eraserPen, p, e.Location);
                     p = e.Location;
                     pictureBox1.Refresh();
                 }
@@ -57,17 +49,8 @@ namespace paint
             trackBar1.Scroll += (s, e) =>
             {
                 pen.Width = trackBar1.Value;
-                label1.Text = "Bold: " + trackBar1.Value.ToString();
-            };
-
-            pictureBox1.MouseMove += (s, e) =>
-            {
-                if (eraser)
-                {
-                    g.DrawLine(eraserPen, p, e.Location);
-                    p = e.Location;
-                    pictureBox1.Refresh();
-                }
+                eraserPen.Width = trackBar1.Value;
+                label1.Text="Bold: "+trackBar1.Value;
             };
 
         }
@@ -77,19 +60,43 @@ namespace paint
 
         }
 
+        private void pictureBox1_MouseMove(object sender, MouseEventArgs e)
+        {
+
+        }
+
         private void button1_Click(object sender, EventArgs e)
         {
-            SaveFileDialog sv=new SaveFileDialog();
-            sv.Filter = "PNG Image|*.png|JPEG Image|*.jpg";
+            using (ColorDialog colorDialog = new ColorDialog())
+            {
+                if (colorDialog.ShowDialog() == DialogResult.OK)
+                {                    
+                    pen.Color = colorDialog.Color;
+                }
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            g.Clear(Color.White);
+            pictureBox1.Refresh();
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sv= new SaveFileDialog();
+            sv.Filter = "PNG image|*.png|JPEG image|*.jpg";
             if(sv.ShowDialog() == DialogResult.OK)
             {
-                ImageFormat format = ImageFormat.Png;
-                if (sv.FilterIndex == 2)
+                ImageFormat format=ImageFormat.Png;
+                if (sv.FilterIndex == 1)
                 {
-                    format = ImageFormat.Jpeg;
+                    format=ImageFormat.Jpeg;
                 }
-                bmp.Save(sv.FileName);
-                MessageBox.Show("Image saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                bmp.Save(sv.FileName, format);
+
+                MessageBox.Show("Image saved successfully!", "Information",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
     }
